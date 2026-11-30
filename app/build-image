@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${BIDS2AI_BASE_IMAGE:?Set the reviewed CUDA/PyTorch base image with @sha256 digest}"
+: "${BIDS2AI_IMAGE_TAG:?Set a local output image tag; this script does not publish}"
+if [[ ! "$BIDS2AI_BASE_IMAGE" =~ ^[a-zA-Z0-9./:_-]+@sha256:[a-f0-9]{64}$ ]]; then
+    echo 'BIDS2AI_BASE_IMAGE must use an immutable SHA-256 digest.' >&2
+    exit 2
+fi
+runtime_dir="$(cd -- "$(dirname -- "$0")/.." && pwd)"
+exec docker build --file "$runtime_dir/app/Dockerfile" \
+    --build-arg "BASE_IMAGE=$BIDS2AI_BASE_IMAGE" --tag "$BIDS2AI_IMAGE_TAG" "$runtime_dir"

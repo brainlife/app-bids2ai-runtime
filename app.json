@@ -1,0 +1,8 @@
+{
+    "name": "BIDS2AI Runtime — Service-only Registration Template",
+    "desc": "Trusted service-only task wrapper for the pilot. Registration and output datatype mappings must be supplied by the operator before activation. No direct user configuration is supported.",
+    "inputs": [],
+    "outputs": [],
+    "config": {},
+    "projects": []
+}

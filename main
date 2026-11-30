@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Trusted host wrapper. Never run this entrypoint inside the generated-code image.
+runtime_python="${BIDS2AI_RUNTIME_PYTHON:-/opt/brainlife-bids2ai/bin/python}"
+if [[ "$runtime_python" != /* || ! -x "$runtime_python" ]]; then
+    echo 'Configure BIDS2AI_RUNTIME_PYTHON as the installed trusted Python interpreter.' >&2
+    exit 2
+fi
+: "${BIDS2AI_BUNDLE_ROOT:?Configure the private shared durable bundle volume}"
+service_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+if [[ ! -f "$service_root/bids2ai_runtime/execution.py" || ! -f "$service_root/bids2ai/hosted_bundles.py" ]]; then
+    echo 'Use the reviewed service artifact produced by app/package-service.' >&2
+    exit 2
+fi
+# Python 3.11 safe-path mode excludes the task cwd; -s excludes user site-packages.
+# The service commit owns these sources. The host environment supplies dependencies.
+export PYTHONPATH="$service_root"
+export PYTHONNOUSERSITE=1
+exec "$runtime_python" -P -s -m bids2ai_runtime.execution --task "$PWD"

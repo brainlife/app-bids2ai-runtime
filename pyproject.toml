@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brainlife-bids2ai-runtime"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["numpy==2.4.6", "nibabel==5.5.0"]
+
+[project.optional-dependencies]
+training = ["torch==2.10.0"]
+
+[tool.setuptools]
+packages = ["bids2ai_runtime"]
+package-dir = {bids2ai_runtime = "bids2ai_runtime"}
+
+[tool.setuptools.package-data]
+bids2ai_runtime = ["pilot-labels.json"]

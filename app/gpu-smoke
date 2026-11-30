@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Operator-only synthetic check; requires neither project data nor bundle access.
+runtime_python="${BIDS2AI_RUNTIME_PYTHON:-/opt/brainlife-bids2ai/bin/python}"
+if [[ "$runtime_python" != /* || ! -x "$runtime_python" ]]; then
+    echo 'Configure BIDS2AI_RUNTIME_PYTHON as the installed trusted Python interpreter.' >&2
+    exit 2
+fi
+service_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+if [[ ! -f "$service_root/bids2ai_runtime/sandbox.py" ]]; then
+    echo 'Use the reviewed service artifact produced by app/package-service.' >&2
+    exit 2
+fi
+export PYTHONPATH="$service_root"
+export PYTHONNOUSERSITE=1
+exec "$runtime_python" -P -s "$service_root/app/gpu_smoke.py" "$@"
